@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đố Vui Tri Thức</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --easy: #22c55e;
+    --easy-dark: #16a34a;
+    --easy-bg: #dcfce7;
+    --med: #f59e0b;
+    --med-dark: #d97706;
+    --med-bg: #fef3c7;
+    --hard: #ef4444;
+    --hard-dark: #dc2626;
+    --hard-bg: #fee2e2;
+    --bg: #0f0c29;
+    --card: rgba(255,255,255,0.06);
+    --text: #f0f0f0;
+    --subtext: #a0a0b0;
+    --gold: #fbbf24;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(135deg, #0f0c29 0%, #1a1040 50%, #24243e 100%);
+    min-height: 100vh;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 40%, rgba(120,80,255,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 60%, rgba(30,200,180,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 760px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.4s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HOME SCREEN ===== */
+  .home-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 800;
+    text-align: center;
+    background: linear-gradient(90deg, #a78bfa, #60a5fa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .home-sub {
+    text-align: center;
+    color: var(--subtext);
+    font-size: 1.05rem;
+    margin-bottom: 48px;
+    font-weight: 600;
+  }
+
+  .level-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .level-card {
+    background: var(--card);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .level-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: var(--radius);
+  }
+
+  .level-card:hover { transform: translateY(-6px); }
+  .level-card:hover::before { opacity: 1; }
+
+  .level-card[data-level="1"] { border-color: rgba(34,197,94,0.3); }
+  .level-card[data-level="1"]:hover { border-color: var(--easy); box-shadow: 0 12px 40px rgba(34,197,94,0.25); }
+  .level-card[data-level="1"]::before { background: linear-gradient(135deg, rgba(34,197,94,0.08), transparent); }
+
+  .level-card[data-level="2"] { border-color: rgba(245,158,11,0.3); }
+  .level-card[data-level="2"]:hover { border-color: var(--med); box-shadow: 0 12px 40px rgba(245,158,11,0.25); }
+  .level-card[data-level="2"]::before { background: linear-gradient(135deg, rgba(245,158,11,0.08), transparent); }
+
+  .level-card[data-level="3"] { border-color: rgba(239,68,68,0.3); }
+  .level-card[data-level="3"]:hover { border-color: var(--hard); box-shadow: 0 12px 40px rgba(239,68,68,0.25); }
+  .level-card[data-level="3"]::before { background: linear-gradient(135deg, rgba(239,68,68,0.08), transparent); }
+
+  .level-icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+  .level-name {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .level-card[data-level="1"] .level-name { color: var(--easy); }
+  .level-card[data-level="2"] .level-name { color: var(--med); }
+  .level-card[data-level="3"] .level-name { color: var(--hard); }
+
+  .level-desc { color: var(--subtext); font-size: 0.85rem; font-weight: 600; }
+  .level-count { margin-top: 14px; font-size: 0.8rem; color: rgba(255,255,255,0.35); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* ===== QUIZ SCREEN ===== */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .quiz-level-badge {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 6px 16px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .badge-1 { background: rgba(34,197,94,0.15); color: var(--easy); border: 1.5px solid rgba(34,197,94,0.4); }
+  .badge-2 { background: rgba(245,158,11,0.15); color: var(--med); border: 1.5px solid rgba(245,158,11,0.4); }
+  .badge-3 { background: rgba(239,68,68,0.15); color: var(--hard); border: 1.5px solid rgba(239,68,68,0.4); }
+
+  .quiz-progress-wrap {
+    flex: 1;
+    min-width: 160px;
+    max-width: 280px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--subtext);
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .fill-1 { background: linear-gradient(90deg, #22c55e, #86efac); }
+  .fill-2 { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+  .fill-3 { background: linear-gradient(90deg, #ef4444, #fca5a5); }
+
+  .score-display {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--gold);
+  }
+
+  /* Question card */
+  .question-card {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(16px);
+    position: relative;
+  }
+
+  .question-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--subtext);
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.5;
+    color: #f8f8ff;
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 500px) { .answers-grid { grid-template-columns: 1fr; } }
+
+  .answer-btn {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 16px 18px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.3);
+    transform: translateY(-2px);
+  }
+
+  .answer-label {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .answer-btn.correct {
+    background: rgba(34,197,94,0.15);
+    border-color: var(--easy);
+    animation: pulse-green 0.4s ease;
+  }
+  .answer-btn.correct .answer-label { background: var(--easy); color: #fff; }
+
+  .answer-btn.wrong {
+    background: rgba(239,68,68,0.12);
+    border-color: var(--hard);
+  }
+  .answer-btn.wrong .answer-label { background: var(--hard); color: #fff; }
+
+  .answer-btn:disabled { cursor: not-allowed; transform: none !important; }
+
+  @keyframes pulse-green {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+
+  /* Feedback */
+  .feedback-bar {
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .feedback-bar.show { display: flex; animation: fadeUp 0.25s ease; }
+  .feedback-bar.correct-fb { background: rgba(34,197,94,0.15); border: 1.5px solid rgba(34,197,94,0.4); color: #86efac; }
+  .feedback-bar.wrong-fb { background: rgba(239,68,68,0.12); border: 1.5px solid rgba(239,68,68,0.4); color: #fca5a5; }
+
+  .next-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fff;
+    transition: all 0.2s;
+    display: none;
+    letter-spacing: 0.03em;
+  }
+  .next-btn.show { display: block; animation: fadeUp 0.25s ease; }
+  .next-btn-1 { background: linear-gradient(135deg, #22c55e, #16a34a); }
+  .next-btn-2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .next-btn-3 { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+  /* Timer bar */
+  .timer-wrap { margin-bottom: 16px; }
+  .timer-bar {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.1s linear;
+  }
+  .timer-1 { background: linear-gradient(90deg, #22c55e, #86efac); }
+  .timer-2 { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+  .timer-3 { background: linear-gradient(90deg, #ef4444, #fca5a5); }
+  .timer-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--subtext);
+    text-align: right;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-card {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 48px 32px;
+    text-align: center;
+    backdrop-filter: blur(16px);
+  }
+
+  .result-emoji { font-size: 4.5rem; display: block; margin-bottom: 16px; animation: bounce 0.6s ease; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .result-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .result-score {
+    font-family: 'Baloo 2', cursive;
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+    margin: 20px 0 8px;
+  }
+
+  .result-total { color: var(--subtext); font-weight: 700; margin-bottom: 28px; }
+
+  .stars-row { font-size: 2rem; margin-bottom: 32px; letter-spacing: 4px; }
+
+  .result-comment {
+    background: rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 16px 20px;
+    color: var(--subtext);
+    font-weight: 600;
+    margin-bottom: 32px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .result-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn-secondary {
+    flex: 1;
+    min-width: 140px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: var(--text);
+    font-family: 'Baloo 2', cursive;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+
+  .btn-primary {
+    flex: 1;
+    min-width: 140px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: none;
+    color: #fff;
+    font-family: 'Baloo 2', cursive;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,0.4); }
+
+  /* Decorative stars in bg */
+  .stars-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star-dot {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    animation: twinkle var(--d, 4s) var(--delay, 0s) infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: var(--op, 0.4); transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="container">
+  <!-- HOME -->
+  <div class="screen active" id="homeScreen">
+    <div class="home-title">🧠 Đố Vui<br>Tri Thức</div>
+    <p class="home-sub">Chọn cấp độ thử thách của bạn</p>
+    <div class="level-cards">
+      <div class="level-card" data-level="1" onclick="startGame(1)">
+        <span class="level-icon">🌱</span>
+        <div class="level-name">Cấp 1</div>
+        <div class="level-desc">Dễ — Ai cũng biết</div>
+        <div class="level-count">20 câu hỏi</div>
+      </div>
+      <div class="level-card" data-level="2" onclick="startGame(2)">
+        <span class="level-icon">🔥</span>
+        <div class="level-name">Cấp 2</div>
+        <div class="level-desc">Trung bình — Cần suy nghĩ</div>
+        <div class="level-count">20 câu hỏi</div>
+      </div>
+      <div class="level-card" data-level="3" onclick="startGame(3)">
+        <span class="level-icon">💀</span>
+        <div class="level-name">Cấp 3</div>
+        <div class="level-desc">Khó — Thử thách thực sự</div>
+        <div class="level-count">20 câu hỏi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-header">
+      <span class="quiz-level-badge" id="levelBadge"></span>
+      <div class="quiz-progress-wrap">
+        <div class="progress-label">
+          <span id="progressLabel">Câu 1/20</span>
+          <span id="scoreLabel">0 điểm</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="score-display" id="scoreDisplay">⭐ 0</div>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+      <div class="timer-label" id="timerLabel">20s</div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-num" id="questionNum">Câu 1 / 20</div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="answers-grid" id="answersGrid"></div>
+
+    <div class="feedback-bar" id="feedbackBar"></div>
+
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()"></button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="resultScreen">
+    <div class="result-card">
+      <span class="result-emoji" id="resultEmoji"></span>
+      <div class="result-title" id="resultTitle"></div>
+      <div style="color:var(--subtext);font-weight:600;margin-bottom:4px" id="resultLevel"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-total" id="resultTotal"></div>
+      <div class="stars-row" id="starsRow"></div>
+      <div class="result-comment" id="resultComment"></div>
+      <div class="result-btns">
+        <button class="btn-secondary" onclick="replayGame()">🔄 Chơi lại cấp này</button>
+        <button class="btn-primary" onclick="showHome()">🏠 Chọn cấp độ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const questions = {
+  1: [
+    { q: "Thủ đô của Việt Nam là thành phố nào?", a: ["Hà Nội","Hồ Chí Minh","Đà Nẵng","Huế"], c: 0 },
+    { q: "1 + 1 bằng bao nhiêu?", a: ["1","3","2","4"], c: 2 },
+    { q: "Mặt trời mọc ở hướng nào?", a: ["Tây","Nam","Bắc","Đông"], c: 3 },
+    { q: "Nước sôi ở bao nhiêu độ C?", a: ["90°C","80°C","100°C","120°C"], c: 2 },
+    { q: "Con vật nào được gọi là 'vua của rừng xanh'?", a: ["Hổ","Voi","Sư tử","Gấu"], c: 2 },
+    { q: "Một tuần có bao nhiêu ngày?", a: ["5","6","8","7"], c: 3 },
+    { q: "Màu nào không có trong lá cờ Việt Nam?", a: ["Đỏ","Xanh","Vàng","Đỏ và vàng"], c: 1 },
+    { q: "Địa cầu quay quanh ngôi sao nào?", a: ["Mặt Trăng","Sao Hỏa","Mặt Trời","Sao Kim"], c: 2 },
+    { q: "Con gà đẻ ra cái gì?", a: ["Vịt","Trứng","Con gà con","Sữa"], c: 1 },
+    { q: "Nước Việt Nam nằm ở châu nào?", a: ["Châu Âu","Châu Phi","Châu Mỹ","Châu Á"], c: 3 },
+    { q: "Một năm có bao nhiêu tháng?", a: ["10","11","13","12"], c: 3 },
+    { q: "Cá sống ở đâu?", a: ["Trên cây","Trong lòng đất","Dưới nước","Trên không"], c: 2 },
+    { q: "Màu của bầu trời trong sáng là gì?", a: ["Vàng","Đỏ","Xanh lam","Trắng"], c: 2 },
+    { q: "Hình dạng của quả bóng đá là gì?", a: ["Vuông","Tam giác","Hình trụ","Tròn (cầu)"], c: 3 },
+    { q: "5 x 5 = ?", a: ["20","25","30","15"], c: 1 },
+    { q: "Con vật nào kêu 'gâu gâu'?", a: ["Mèo","Chim","Chó","Bò"], c: 2 },
+    { q: "Thành phố Hồ Chí Minh còn gọi là gì?", a: ["Sài Gòn","Đà Lạt","Nha Trang","Vũng Tàu"], c: 0 },
+    { q: "Nước ngọt đông lại ở bao nhiêu độ C?", a: ["10°C","5°C","-5°C","0°C"], c: 3 },
+    { q: "Hoa nào thường tặng vào ngày 8/3?", a: ["Hoa cúc","Hoa hồng","Hoa lan","Hoa mai"], c: 1 },
+    { q: "Ngày Tết Nguyên Đán là đầu năm theo lịch nào?", a: ["Dương lịch","Lịch Anh","Âm lịch","Lịch Pháp"], c: 2 },
+  ],
+  2: [
+    { q: "Sông nào dài nhất thế giới?", a: ["Amazon","Mekong","Nile","Mississippi"], c: 2 },
+    { q: "Nguyên tố hóa học nào có ký hiệu 'Au'?", a: ["Bạc","Đồng","Nhôm","Vàng"], c: 3 },
+    { q: "Đất nước nào có dân số đông nhất thế giới (2024)?", a: ["Mỹ","Ấn Độ","Brazil","Trung Quốc"], c: 1 },
+    { q: "Tốc độ ánh sáng xấp xỉ bao nhiêu km/s?", a: ["100.000","500.000","1.000.000","300.000"], c: 3 },
+    { q: "Ai là tác giả của truyện 'Truyện Kiều'?", a: ["Hồ Xuân Hương","Nguyễn Du","Nguyễn Trãi","Tố Hữu"], c: 1 },
+    { q: "Núi nào cao nhất thế giới?", a: ["K2","Kilimanjaro","Mont Blanc","Everest"], c: 3 },
+    { q: "Bao nhiêu màu trong cầu vồng?", a: ["5","6","8","7"], c: 3 },
+    { q: "DNA viết tắt của cụm từ nào?", a: ["Dynamic Nuclear Acid","Deoxyribonucleic Acid","Direct Nucleic Acid","Double Nucleic Atom"], c: 1 },
+    { q: "Thế vận hội Olympic hiện đại đầu tiên tổ chức năm nào?", a: ["1900","1912","1896","1888"], c: 2 },
+    { q: "Khí nào chiếm nhiều nhất trong khí quyển Trái Đất?", a: ["Oxy","CO2","Hydro","Nitơ"], c: 3 },
+    { q: "Thủ đô của Nhật Bản là gì?", a: ["Osaka","Kyoto","Hiroshima","Tokyo"], c: 3 },
+    { q: "Phương trình bậc hai có dạng tổng quát nào?", a: ["ax + b = 0","ax³ + bx = c","ax² + bx + c = 0","a + b + c = 0"], c: 2 },
+    { q: "Bức tường Berlin sụp đổ năm nào?", a: ["1991","1985","1993","1989"], c: 3 },
+    { q: "Con người có bao nhiêu xương khi trưởng thành?", a: ["306","206","256","186"], c: 1 },
+    { q: "Ai phát minh ra bóng đèn điện?", a: ["Tesla","Newton","Edison","Einstein"], c: 2 },
+    { q: "Quốc gia nào có diện tích lớn nhất thế giới?", a: ["Canada","Trung Quốc","Mỹ","Nga"], c: 3 },
+    { q: "Nhiệt độ cơ thể người bình thường là bao nhiêu?", a: ["36–37°C","35–36°C","38–39°C","37–38°C"], c: 0 },
+    { q: "Đại dương nào lớn nhất thế giới?", a: ["Ấn Độ Dương","Đại Tây Dương","Bắc Băng Dương","Thái Bình Dương"], c: 3 },
+    { q: "Chất nào dẫn điện tốt nhất trong kim loại?", a: ["Vàng","Đồng","Sắt","Bạc"], c: 3 },
+    { q: "Ngôn ngữ lập trình nào được tạo ra đầu tiên?", a: ["C","Fortran","COBOL","Assembly"], c: 1 },
+  ],
+  3: [
+    { q: "Hằng số Planck (h) xấp xỉ bằng bao nhiêu?", a: ["6.626 × 10⁻³⁴ J·s","9.109 × 10⁻³¹ J·s","1.380 × 10⁻²³ J·s","3.14 × 10⁻³⁴ J·s"], c: 0 },
+    { q: "Lý thuyết 'Thuyết tương đối hẹp' được Einstein công bố năm nào?", a: ["1895","1905","1915","1925"], c: 1 },
+    { q: "Trận Điện Biên Phủ kết thúc vào ngày tháng năm nào?", a: ["7/5/1954","2/9/1945","30/4/1975","19/8/1945"], c: 0 },
+    { q: "Nguyên tố nào có số nguyên tử là 79?", a: ["Bạch kim","Vàng","Uranium","Thủy ngân"], c: 1 },
+    { q: "Giải Nobel Vật lý 1921 thuộc về ai và vì công trình nào?", a: ["Bohr – nguyên tử","Curie – phóng xạ","Tesla – điện từ","Einstein – hiệu ứng quang điện"], c: 3 },
+    { q: "Trong triết học, 'Categorical Imperative' là khái niệm của ai?", a: ["Descartes","Kant","Hegel","Nietzsche"], c: 1 },
+    { q: "Tốc độ âm thanh trong không khí ở 20°C xấp xỉ bao nhiêu m/s?", a: ["440 m/s","340 m/s","240 m/s","540 m/s"], c: 1 },
+    { q: "Phương pháp 'Socratic method' chủ yếu dùng kỹ thuật nào?", a: ["Diễn thuyết một chiều","Đặt câu hỏi liên tục","Thực nghiệm khoa học","Viết luận văn"], c: 1 },
+    { q: "Bất phương trình Heisenberg phát biểu điều gì?", a: ["Năng lượng không đổi","Vị trí và động lượng không thể cùng xác định chính xác","Ánh sáng vừa là sóng vừa là hạt","Thời gian giãn nở theo vận tốc"], c: 1 },
+    { q: "Ngôn ngữ lập trình nào sử dụng 'garbage collection' đầu tiên?", a: ["C++","Pascal","LISP","Fortran"], c: 2 },
+    { q: "Bộ gen người có khoảng bao nhiêu cặp base DNA?", a: ["3 triệu","3 tỷ","300 triệu","30 tỷ"], c: 1 },
+    { q: "Định lý Gödel về 'tính không đầy đủ' liên quan đến lĩnh vực nào?", a: ["Vật lý lượng tử","Logic và toán học hình thức","Sinh học phân tử","Thiên văn học"], c: 1 },
+    { q: "Chiều cao chính xác của đỉnh Everest theo khảo sát 2020 là bao nhiêu?", a: ["8.844,43 m","8.848,86 m","8.850 m","8.840 m"], c: 1 },
+    { q: "Lý thuyết 'Big Bang' được đề xuất lần đầu bởi ai?", a: ["Hubble","Hawking","Lemaître","Hoyle"], c: 2 },
+    { q: "Trong mật mã học, thuật toán RSA dựa vào độ khó của bài toán nào?", a: ["Bài toán logarithm rời rạc","Bài toán phân tích thừa số nguyên tố","Bài toán đồ thị Hamilton","Bài toán knapsack"], c: 1 },
+    { q: "Khủng long tuyệt chủng cách đây khoảng bao nhiêu triệu năm?", a: ["100","65","250","35"], c: 1 },
+    { q: "Nguyên tắc 'Le Chatelier' trong hóa học nói về điều gì?", a: ["Tốc độ phản ứng","Cân bằng phản ứng phản ứng với nhiễu loạn","Nhiệt lượng tỏa ra","Nồng độ chất xúc tác"], c: 1 },
+    { q: "Vũ trụ hiện có tuổi khoảng bao nhiêu tỷ năm?", a: ["10,2","15,4","13,8","20,1"], c: 2 },
+    { q: "Hội chứng Stockholm là gì?", a: ["Chứng mất trí nhớ do chấn thương","Nạn nhân hình thành cảm xúc tích cực với kẻ bắt cóc","Rối loạn ăn uống","Nỗi sợ không gian hẹp"], c: 1 },
+    { q: "Trong kinh tế học, 'Nash Equilibrium' là khái niệm của lĩnh vực nào?", a: ["Kinh tế vĩ mô","Lý thuyết trò chơi","Kinh tế vi mô truyền thống","Kinh tế hành vi"], c: 1 },
+  ]
+};
+
+// ===== STATE =====
+let currentLevel = 1;
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 20;
+const TIME_LIMIT = 20;
+let shuffledQ = [];
+
+// ===== STARS BG =====
+(function() {
+  const bg = document.getElementById('starsBg');
+  for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div');
+    d.className = 'star-dot';
+    const size = Math.random() * 2.5 + 0.5;
+    d.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --d:${3+Math.random()*5}s;
+      --delay:${Math.random()*5}s;
+      --op:${0.2+Math.random()*0.5};
+    `;
+    bg.appendChild(d);
+  }
+})();
+
+// ===== GAME LOGIC =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame(level) {
+  currentLevel = level;
+  currentIndex = 0;
+  score = 0;
+  shuffledQ = shuffle(questions[level]);
+  showScreen('quizScreen');
+  setupLevel();
+  loadQuestion();
+}
+
+function setupLevel() {
+  const names = ['','Cấp 1 — Dễ 🌱','Cấp 2 — Trung bình 🔥','Cấp 3 — Khó 💀'];
+  const badge = document.getElementById('levelBadge');
+  badge.textContent = names[currentLevel];
+  badge.className = `quiz-level-badge badge-${currentLevel}`;
+
+  const fill = document.getElementById('progressFill');
+  fill.className = `progress-fill fill-${currentLevel}`;
+  document.getElementById('timerFill').className = `timer-fill timer-${currentLevel}`;
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = `next-btn next-btn-${currentLevel}`;
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = shuffledQ[currentIndex];
+  const total = shuffledQ.length;
+
+  document.getElementById('questionNum').textContent = `Câu ${currentIndex + 1} / ${total}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressLabel').textContent = `Câu ${currentIndex + 1}/${total}`;
+  document.getElementById('scoreLabel').textContent = `${score} điểm`;
+  document.getElementById('scoreDisplay').textContent = `⭐ ${score}`;
+  document.getElementById('progressFill').style.width = `${(currentIndex / total) * 100}%`;
+
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="answer-label">${labels[i]}</span>${ans}`;
+    btn.onclick = () => selectAnswer(i, q.c, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = `next-btn next-btn-${currentLevel}`;
+  nextBtn.textContent = currentIndex < shuffledQ.length - 1 ? '➡️ Câu tiếp theo' : '🏁 Xem kết quả';
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = TIME_LIMIT;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  document.getElementById('timerFill').style.width = `${(timeLeft / TIME_LIMIT) * 100}%`;
+  document.getElementById('timerLabel').textContent = `${timeLeft}s`;
+}
+
+function timeUp() {
+  answered = true;
+  const q = shuffledQ[currentIndex];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.c) b.classList.add('correct');
+  });
+  showFeedback(false, `⏰ Hết giờ! Đáp án đúng: ${q.a[q.c]}`);
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function selectAnswer(idx, correct, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+  });
+
+  if (idx === correct) {
+    const bonus = Math.max(1, Math.ceil(timeLeft / 4));
+    score += 5 + bonus;
+    showFeedback(true, `✅ Chính xác! +${5 + bonus} điểm`);
+  } else {
+    btn.classList.add('wrong');
+    showFeedback(false, `❌ Sai rồi! Đáp án đúng: ${shuffledQ[currentIndex].a[correct]}`);
+  }
+
+  document.getElementById('scoreDisplay').textContent = `⭐ ${score}`;
+  document.getElementById('scoreLabel').textContent = `${score} điểm`;
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function showFeedback(correct, msg) {
+  const fb = document.getElementById('feedbackBar');
+  fb.className = `feedback-bar show ${correct ? 'correct-fb' : 'wrong-fb'}`;
+  fb.textContent = msg;
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= shuffledQ.length) {
+    showResult();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResult() {
+  showScreen('resultScreen');
+  const total = shuffledQ.length;
+  const maxScore = total * (5 + Math.ceil(TIME_LIMIT / 4));
+  const pct = score / maxScore;
+
+  let emoji, title, comment;
+  if (pct >= 0.85) { emoji='🏆'; title='Xuất Sắc!'; comment='Bạn thực sự là thiên tài! Hiếm có ai đạt được kết quả như vậy. Tuyệt vời!'; }
+  else if (pct >= 0.65) { emoji='🌟'; title='Rất Tốt!'; comment='Kiến thức của bạn thật ấn tượng! Chỉ cần luyện tập thêm một chút nữa thôi.'; }
+  else if (pct >= 0.45) { emoji='👍'; title='Khá Ổn!'; comment='Bạn đã làm khá tốt. Hãy ôn thêm để nâng cao kiến thức nhé!'; }
+  else if (pct >= 0.25) { emoji='📚'; title='Cần Cố Gắng'; comment='Đừng nản lòng! Học hỏi thêm và thử lại, bạn sẽ làm tốt hơn!'; }
+  else { emoji='💪'; title='Hãy Thử Lại!'; comment='Mỗi lần thất bại là một bài học. Cố gắng lên, bạn sẽ tiến bộ!'; }
+
+  let stars = '';
+  const starCount = pct >= 0.85 ? 5 : pct >= 0.65 ? 4 : pct >= 0.45 ? 3 : pct >= 0.25 ? 2 : 1;
+  for (let i = 0; i < 5; i++) stars += i < starCount ? '⭐' : '☆';
+
+  const levelNames = ['','Cấp 1 — Dễ 🌱','Cấp 2 — Trung bình 🔥','Cấp 3 — Khó 💀'];
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultLevel').textContent = levelNames[currentLevel];
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultTotal').textContent = `điểm trên tổng ${total} câu hỏi`;
+  document.getElementById('starsRow').textContent = stars;
+  document.getElementById('resultComment').textContent = comment;
+}
+
+function replayGame() { startGame(currentLevel); }
+function showHome() { showScreen('homeScreen'); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  clearInterval(timerInterval);
+}
+</script>
+</body>
+</html>
